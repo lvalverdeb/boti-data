@@ -22,6 +22,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-02
+
 ### Fixed
 - `DataGateway.logger` and `SqlPartitionedLoader.logger` are plain attributes bound to the wrapped resource's logger, no longer read-only properties. `LifecycleCore`'s GC finalizer cannot evaluate a property at leak time, so on the forthcoming boti release the "garbage collected without being closed" warning for a leaked gateway or loader went to the `boti.core.lifecycle` module logger instead of the resource's logger. The logger is dropped from the pickle and rebound to the restored resource's on unpickle; `DataGateway` rebinds when its async SQL resource is opened or torn down.
 
@@ -214,6 +216,7 @@ Last release before this changelog was kept. Sinks honour an injected
 filesystem on remote paths and reject NUL bytes for every scheme; the
 `dataframes` extra is named in the error when its dependencies are missing.
 
-[Unreleased]: https://github.com/lvalverdeb/boti-data/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/lvalverdeb/boti-data/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/lvalverdeb/boti-data/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/lvalverdeb/boti-data/compare/v1.3.11...v1.4.0
 [1.3.11]: https://github.com/lvalverdeb/boti-data/releases/tag/v1.3.11

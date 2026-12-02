@@ -430,7 +430,7 @@ wheels = [
 
 [[package]]
 name = "boti"
-version = "1.2.0"
+version = "1.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fsspec" },
@@ -438,9 +438,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "pydantic-settings" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a5/a4/ffb517938ed1adfa3335d42423125f546e1e0e85780474d56643c45f0724/boti-1.2.0.tar.gz", hash = "sha256:74c99c25d7f420e0c46e3ee89ca3883b1dfb57c022e92e8cf7f00ccaa6a69d2a", size = 94291, upload-time = "2026-11-09T14:09:43.658Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/34/36/b015b3b70a3e14de5d93907d2d4890c61e5b4da280aced5a598214102d02/boti-1.3.0.tar.gz", hash = "sha256:7748a73397bd6f3feb2487735527ab8907f6a1f22dd29c6c9d6ac65244139cfa", size = 104048, upload-time = "2026-12-02T22:09:08.094Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a3/60/e7ee79cb39d44445790bbc07f93f63150582efe205b38a36c7e34d957133/boti-1.2.0-py3-none-any.whl", hash = "sha256:9805fedb883a9e24f911803afc7b5bade696f18b82359df190c2f47c471244af", size = 72455, upload-time = "2026-11-09T14:09:42.53Z" },
+    { url = "https://files.pythonhosted.org/packages/10/31/36480d02de8c94361862f89768bc57e31840d9787ba9bbccb4fc0eec6484/boti-1.3.0-py3-none-any.whl", hash = "sha256:00298d1b5cc0311fedbb34e349bfd79df8a8078b2a14d065f3c5c5baf517e499", size = 77261, upload-time = "2026-12-02T22:09:06.94Z" },
 ]
 
 [package.optional-dependencies]
@@ -465,7 +465,7 @@ wheels = [
 
 [[package]]
 name = "boti-data"
-version = "1.4.0"
+version = "1.4.1"
 source = { editable = "." }
 dependencies = [
     { name = "boti" },
