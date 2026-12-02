@@ -22,6 +22,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- `DataGateway.logger` and `SqlPartitionedLoader.logger` are plain attributes bound to the wrapped resource's logger, no longer read-only properties. `LifecycleCore`'s GC finalizer cannot evaluate a property at leak time, so on the forthcoming boti release the "garbage collected without being closed" warning for a leaked gateway or loader went to the `boti.core.lifecycle` module logger instead of the resource's logger. The logger is dropped from the pickle and rebound to the restored resource's on unpickle; `DataGateway` rebinds when its async SQL resource is opened or torn down.
+
 ## [1.4.0] - 2026-11-09
 
 ### Added

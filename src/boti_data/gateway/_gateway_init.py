@@ -82,6 +82,8 @@ def _init_resource(
         fs_factory=options.fs_factory,
     )
     gateway._async_sql_resource = None
+    # Everything built from here on (the post processor first) reads gateway.logger.
+    gateway.bind_logger()
     return config
 
 

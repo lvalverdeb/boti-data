@@ -14,6 +14,7 @@ from boti.core.lifecycle import LifecycleCore
 from boti.core.lifecycle_pickle import PicklableLifecycleCoreMixin
 
 from boti_data._engines import boti_dask as _boti_dask
+from boti_data._lifecycle import ResourceLoggerMixin
 
 from . import core_describe, core_load, incremental
 from ._gateway_init import (
@@ -59,7 +60,7 @@ def _log_partial_close_failure(resource: Any, exc: Exception) -> None:
     )
 
 
-class DataGateway(PicklableLifecycleCoreMixin, LifecycleCore):
+class DataGateway(ResourceLoggerMixin, PicklableLifecycleCoreMixin, LifecycleCore):
     """Dask-first gateway that delegates to existing backend resources.
 
     There are two usage modes:
@@ -144,10 +145,17 @@ class DataGateway(PicklableLifecycleCoreMixin, LifecycleCore):
             # it survives until GC warns that it leaked. Close it here instead.
             self._close_partial_state()
             raise
-        # self.resource (set above) is what logger reads through to, so
-        # LifecycleCore's GC finalizer captures a real logger where available
-        # instead of defaulting to None.
+        # build_gateway_state() bound self.logger right after the resource was
+        # built, so LifecycleCore.__init__() sees it on every boti release
+        # (older releases captured it for the GC leak warning here).
         super().__init__()
+
+    def _resource_logger(self) -> Any:
+        """The backend's logger; the async SQL resource's while one is bound."""
+        resource = self._async_sql_resource
+        if resource is None:
+            resource = self.resource
+        return getattr(resource, "logger", None)
 
     @property
     def load_executor(self) -> Any:
@@ -161,20 +169,6 @@ class DataGateway(PicklableLifecycleCoreMixin, LifecycleCore):
     @property
     def default_execution_mode(self) -> ExecutionMode:
         return self._execution_mode
-
-    @property
-    def logger(self) -> Any | None:
-        """LifecycleCore's error-logging and GC leak-warning read this.
-
-        Overrides LifecycleCore's plain `logger = None` class default to
-        reuse whichever backend resource's logger is already configured,
-        rather than defaulting to no logger at all.
-        """
-        if self._async_sql_resource is not None:
-            return getattr(self._async_sql_resource, "logger", None)
-        if self.resource is not None:
-            return getattr(self.resource, "logger", None)
-        return None
 
     # Not a copy-pasted twin: pure pass-through to self._auto_resolver.resolve()/
     # resolve_async(), which already share the real decision logic.
@@ -273,14 +267,14 @@ class DataGateway(PicklableLifecycleCoreMixin, LifecycleCore):
         await self._strategy.teardown_async_context(self)
         self._cleanup()
 
-    # __getstate__ comes from PicklableLifecycleCoreMixin; pickle-security
-    # gating is enforced by the wrapped `resource` (a ManagedResource), pickled
-    # recursively as part of __dict__ — no gate needed here too.
+    # Pickle-security gating is enforced by the wrapped `resource` (a
+    # ManagedResource), pickled recursively as part of __dict__ — no gate
+    # needed here too.
 
     def __setstate__(self, state: dict[str, Any]) -> None:
+        # ResourceLoggerMixin rebound self.logger to the restored resource's;
+        # the post processor dropped its copy in PostProcessor.__getstate__.
         super().__setstate__(state)
-        # The resource rebuilt its logger in its own __setstate__; the post
-        # processor dropped its copy in PostProcessor.__getstate__.
         self._post_processor.set_logger(self.logger)
 
     # --- Load API — structured mode ---

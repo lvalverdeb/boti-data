@@ -332,12 +332,14 @@ class SqlAlchemyStrategy(BackendStrategy):
             gateway._auto_resolver.update_async_resource(gateway._async_sql_resource)
             gateway._configured_loader.update_async_resource(gateway._async_sql_resource)
             gateway._load_executor.update_async_resource(gateway._async_sql_resource)
+            gateway.bind_logger()
             gateway._post_processor.set_logger(gateway.logger)
 
     async def teardown_async_context(self, gateway: DataGateway) -> None:
         if gateway._async_sql_resource is not None:
             await gateway._async_sql_resource.__aexit__(None, None, None)
             gateway._async_sql_resource = None
+            gateway.bind_logger()
 
     # -- Chunking ------------------------------------------------------------
 

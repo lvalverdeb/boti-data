@@ -136,6 +136,12 @@ def test_sql_gateway_is_pickleable_for_distributed_use(tmp_path) -> None:
         with SqlDatabaseResource.trusted_unpickle_scope():
             restored = pickle.loads(pickle.dumps(facade))
 
+        # The logger is a plain attribute (so the GC leak warning can read
+        # it); it must not travel in the pickle and must be rebound to the
+        # restored resource's logger.
+        assert facade.logger is facade.resource.logger
+        assert restored.logger is restored.resource.logger
+
         frame = restored.load(as_pandas=True)
     finally:
         facade.close()

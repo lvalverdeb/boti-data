@@ -12,6 +12,7 @@ from sqlalchemy.engine import url as sqlalchemy_url
 
 from boti_data._engines import dask_dataframe as _dd
 from boti_data._engines import is_dask_frame
+from boti_data._lifecycle import ResourceLoggerMixin
 from boti_data.db.partitioned_checkpoint import CheckpointedFetch, PlanCheckpoint
 from boti_data.db.partitioned_execution import (
     SqlPartitionExecutor,
@@ -33,7 +34,7 @@ if TYPE_CHECKING:
     import dask.dataframe as dd
 
 
-class SqlPartitionedLoader(PicklableLifecycleCoreMixin, LifecycleCore):
+class SqlPartitionedLoader(ResourceLoggerMixin, PicklableLifecycleCoreMixin, LifecycleCore):
     """Partition-aware SQL loader that returns a lazy Dask DataFrame."""
 
     def __init__(
@@ -56,14 +57,14 @@ class SqlPartitionedLoader(PicklableLifecycleCoreMixin, LifecycleCore):
         )
         self._use_arrow = use_arrow
         self._validate_distributed_config()
+        self.bind_logger()  # before LifecycleCore.__init__(), see ResourceLoggerMixin
         super().__init__()
 
     @property
     def resource(self) -> SqlDatabaseResource:
         return self._resource
 
-    @property
-    def logger(self) -> Any:
+    def _resource_logger(self) -> Any:
         return self.resource.logger
 
     def _validate_distributed_config(self) -> None:
