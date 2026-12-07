@@ -1,8 +1,9 @@
 # Software Design Document — boti-data ETL Framework
 
-**Version:** 1.0.1  
+**Version:** 1.4.1  
 **Author:** Luis Valverde  
-**Last Updated:** 2026-06-23
+**Last Updated:** 2026-12-03  
+**Body last reviewed against:** 1.0.1 (2026-06-23) — see `CHANGELOG.md` for changes since; the cross-package view is in the workspace root `SDD.md`.
 
 ---
 
